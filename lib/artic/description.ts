@@ -29,6 +29,59 @@ const NAMED_ENTITIES: Record<string, string> = {
   hellip: "…",
 };
 
+// Tags are found by scanning: the patterns <[^>]*> and its relatives take quadratic time
+// on text full of unclosed "<".
+
+/** Removes <…> tags, each running from a "<" to the next ">". */
+export function stripTags(html: string): string {
+  let text = "";
+  let from = 0;
+  for (;;) {
+    const open = html.indexOf("<", from);
+    const close = open < 0 ? -1 : html.indexOf(">", open + 1);
+    if (close < 0) return text + html.slice(from);
+    text += html.slice(from, open);
+    from = close + 1;
+  }
+}
+
+interface Markup {
+  start: number;
+  end: number;
+  /** The tag name, or null for a comment. */
+  name: string | null;
+  closing: boolean;
+}
+
+/** Optional "/" then the name, matched at the character after "<". */
+const TAG_HEAD = /\s*(\/\s*)?([a-zA-Z][\w-]*)/y;
+
+/** Tags and comments in document order. */
+function* markupIn(html: string): Generator<Markup> {
+  let close = -1;
+  let from = 0;
+  for (;;) {
+    const start = html.indexOf("<", from);
+    if (start < 0) return;
+    // Reused while it is still ahead, so many "<" before one ">" are not rescanned.
+    if (close <= start) close = html.indexOf(">", start + 1);
+    if (close < 0) return;
+    from = start + 1;
+    if (html.startsWith("<!--", start)) {
+      const end = html.indexOf("-->", start + 4);
+      if (end < 0) continue;
+      from = end + 3;
+      yield { start, end: from, name: null, closing: false };
+    } else {
+      TAG_HEAD.lastIndex = start + 1;
+      const head = TAG_HEAD.exec(html);
+      if (!head) continue;
+      from = close + 1;
+      yield { start, end: from, name: head[2], closing: head[1] !== undefined };
+    }
+  }
+}
+
 export function decodeEntities(text: string): string {
   return text.replace(
     /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
@@ -36,8 +89,8 @@ export function decodeEntities(text: string): string {
       if (entity[0] === "#") {
         const code =
           entity[1].toLowerCase() === "x"
-            ? parseInt(entity.slice(2), 16)
-            : parseInt(entity.slice(1), 10);
+            ? Number.parseInt(entity.slice(2), 16)
+            : Number.parseInt(entity.slice(1), 10);
         return Number.isInteger(code) && code > 0 && code <= 0x10ffff
           ? String.fromCodePoint(code)
           : "";
@@ -82,15 +135,12 @@ export function parseDescription(
     else current.push({ text, italic });
   };
 
-  const tagPattern =
-    /<\s*(\/?)\s*([a-zA-Z][\w-]*)[^>]*?(\/?)\s*>|<!--[\s\S]*?-->/g;
   let cursor = 0;
-  for (const match of html.matchAll(tagPattern)) {
-    pushText(html.slice(cursor, match.index));
-    cursor = (match.index ?? 0) + match[0].length;
-    if (!match[2]) continue; // comment
-    const closing = match[1] === "/";
-    const name = match[2].toLowerCase();
+  for (const { start, end, name: tag, closing } of markupIn(html)) {
+    pushText(html.slice(cursor, start));
+    cursor = end;
+    if (tag === null) continue; // comment
+    const name = tag.toLowerCase();
     if (name === "script" || name === "style") {
       skipDepth = Math.max(0, skipDepth + (closing ? -1 : 1));
     } else if (name === "em" || name === "i" || name === "cite") {

@@ -31,7 +31,7 @@ import {
   REVALIDATE_REFERENCE,
   museumArticleUrl,
 } from "./config";
-import { parseDescription } from "./description";
+import { parseDescription, stripTags } from "./description";
 import { DISPLAYABLE } from "./filters";
 import { resolveIiifBase } from "./images";
 import { toArtworks } from "./mapper";
@@ -47,8 +47,7 @@ export function plainTitle(
   max = 200,
 ): string | null {
   if (typeof value !== "string") return null;
-  const cleaned = value
-    .replace(/<[^>]*>/g, "")
+  const cleaned = stripTags(value)
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;|&apos;/g, "'")

@@ -107,7 +107,7 @@ export interface AicRequestOptions {
 const RETRYABLE_STATUS = new Set([500, 502, 503, 504]);
 const MAX_RETRY_AFTER_MS = 5000;
 const BACKOFF_BASE_MS = 300;
-const EMAIL_PATTERN = /^[^\s@<>()]+@[^\s@<>()]+\.[^\s@<>()]+$/;
+const EMAIL_PATTERN = /^[^\s@<>()]+@[^\s@<>().]+(?:\.[^\s@<>().]+)+$/;
 
 /**
  * `AIC-User-Agent`, as the museum asks. The contact address comes only from the

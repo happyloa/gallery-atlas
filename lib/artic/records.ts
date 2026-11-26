@@ -13,7 +13,7 @@ import {
   pastSearchWindow,
 } from "./client";
 import { MAX_REQUEST_PATH, maxPageFor, REVALIDATE_REFERENCE } from "./config";
-import { decodeEntities, parseDescription } from "./description";
+import { decodeEntities, parseDescription, stripTags } from "./description";
 
 export type Clause = Record<string, unknown>;
 
@@ -255,7 +255,7 @@ export function parseCatalogueEntry(
     const classes = /class="([^"]*)"/.exec(match[1] ?? "")?.[1] ?? "";
     const name = classes.split(/\s+/).filter(Boolean).at(-1) ?? "";
     const lineBreaks = name === "tombstone" ? /\r?\n/ : /(?:\r?\n){2,}/;
-    const paragraphs = decodeEntities((match[2] ?? "").replace(/<[^>]+>/g, ""))
+    const paragraphs = decodeEntities(stripTags(match[2] ?? ""))
       .split(lineBreaks)
       .map((line) => line.replace(/\s+/g, " ").trim())
       .filter(Boolean)
@@ -336,7 +336,8 @@ export function readableSlug(value: string): string {
 export function cleanFileTitle(value: string): string {
   return value
     .replace(/\.(pdf|mp3|mp4)$/i, "")
-    .replace(/\s*\[\d+\]\s*$/, "")
+    .trimEnd()
+    .replace(/\[\d+\]$/, "")
     .replace(/_+/g, " ")
     .replace(/\s+/g, " ")
     .trim();

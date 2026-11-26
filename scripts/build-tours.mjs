@@ -43,22 +43,32 @@ async function loadFeed() {
 const chineseOf = (item) =>
   item?.translations?.find((t) => t.language === "zh-hant");
 
+/** Drops a trailing "(… tour)" or "(… essentials)" note. */
+function withoutTourNote(title) {
+  const note = /\(([^()]*)\)$/.exec(title);
+  return note && /\b(?:tour|essentials)\b/i.test(note[1])
+    ? title.slice(0, note.index).trimEnd()
+    : title;
+}
+
 /** A readable English title, or null when the feed only has a production file name. */
 function cleanTitle(raw) {
-  const title = tidy(raw)
-    .replace(/\.mp3$/i, "")
-    .replace(/\s*\((?:[^()]*\b(?:tour|essentials)\b[^()]*)\)$/i, "")
-    .replace(/^Essentials:\s*/i, "");
+  const title = withoutTourNote(tidy(raw).replace(/\.mp3$/i, "")).replace(
+    /^Essentials:\s*/i,
+    "",
+  );
   if (!title || title.includes("_") || /^T\d+\b/.test(title)) return null;
   return title;
 }
 
 /** "Paris Street; Rainy Day (巴黎街道，雨天)" → the Chinese name; else the converted title. */
 function chineseTitle(raw) {
-  const title = tidy(raw).replace(/\s*\(Mandarin\)$/i, "");
+  const title = tidy(raw)
+    .replace(/\(Mandarin\)$/i, "")
+    .trimEnd();
   if (!hasChinese(title)) return null;
-  const inBrackets = /[(（]([^()（）]*[一-鿿][^()（）]*)[)）]\s*$/.exec(title);
-  return toTaiwan(inBrackets ? inBrackets[1] : title);
+  const inBrackets = /[(（]([^()（）]*)[)）]$/.exec(title)?.[1];
+  return toTaiwan(hasChinese(inBrackets) ? inBrackets : title);
 }
 
 /** https address of a Chinese recording; the feed lists plain http. */

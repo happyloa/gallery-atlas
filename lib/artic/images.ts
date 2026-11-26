@@ -32,7 +32,8 @@ export function resolveIiifBase(raw: string | null | undefined): string | null {
   } catch {
     return null;
   }
-  const path = url.pathname.replace(/\/+$/, "");
+  let path = url.pathname;
+  while (path.endsWith("/")) path = path.slice(0, -1);
   if (
     !ALLOWED_IIIF_ORIGINS.has(url.origin) ||
     path !== IIIF_PATH ||

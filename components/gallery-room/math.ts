@@ -13,7 +13,7 @@ export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /** A stable 32-bit hash of an artwork id, used to pick frame styles. */
 export function hashId(id: number): number {
-  let h = (id | 0) ^ 0x9e3779b9;
+  let h = id ^ 0x9e3779b9;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;
