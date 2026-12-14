@@ -1,3 +1,5 @@
+import { getGallery, getMuseumExhibition, getMuseumExhibitions } from "@/lib/artic/museum";
+import { getOccurrences } from "@/lib/artic/events";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { REVALIDATE_REFERENCE } from "@/lib/artic/config";
@@ -175,7 +177,29 @@ describe("the search window and the data cache", () => {
     );
   });
 
-  it("keeps fixed lists and single records, but nothing a visitor typed", async () => {
+  it("skips detail pages and later listings even with a fixed event filter", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      jsonResponse({ pagination: { total: 0 }, data: [] }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const today = "2026-12-14";
+    await getMuseumExhibitions(1);
+    await getOccurrences({ today });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const call of fetchMock.mock.calls)
+      expect(call[1]).toHaveProperty("next.revalidate");
+    fetchMock.mockClear();
+    await getGallery(7);
+    await getMuseumExhibition(9);
+    await getMuseumExhibitions(2);
+    await getOccurrences({ today, page: 2 });
+    await getOccurrences({ today, program: 3 });
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+    for (const call of fetchMock.mock.calls)
+      expect(call[1]).not.toHaveProperty("next");
+  });
+
+  it("caches shared first pages and fixed lists only", async () => {
     const fetchMock = vi.fn(async (url: string) =>
       jsonResponse(
         String(url).includes("/agents/7")
@@ -187,6 +211,10 @@ describe("the search window and the data cache", () => {
     const id = z.object({ id: z.number() });
     await searchRecords("agents", id, { limit: 24 });
     await searchRecords("agents", id, { limit: 24, keyword: "monet" });
+    await searchRecords("agents", id, { limit: 24, page: 2 });
+    await searchRecords("agents", id, { limit: 24, filter: [{ term: { id: 7 } }] });
+    await getProducts(1);
+    await getProducts(2);
     await readRecord("/agents/7?fields=id", id);
     await readByIds("agents", [7], id, "id");
     await readByIds("agents", [7], id, "id", REVALIDATE_REFERENCE);
@@ -199,7 +227,11 @@ describe("the search window and the data cache", () => {
     ).toEqual([
       REVALIDATE_REFERENCE,
       undefined,
+      undefined,
+      undefined,
       REVALIDATE_REFERENCE,
+      undefined,
+      undefined,
       undefined,
       REVALIDATE_REFERENCE,
     ]);

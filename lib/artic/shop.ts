@@ -75,7 +75,7 @@ export function toProduct(raw: z.infer<typeof rawProduct>): Product | null {
 export async function getProducts(page: number): Promise<RecordPage<Product>> {
   const json = await aicGet(
     `/products?limit=${LIST_SIZE}&page=${page}&fields=${FIELDS}`,
-    { revalidate: REVALIDATE_REFERENCE },
+    page === 1 ? { revalidate: REVALIDATE_REFERENCE } : {},
   );
   const result = toRecordPage(json, rawProduct, LIST_SIZE, page);
   return {

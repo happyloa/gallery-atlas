@@ -181,10 +181,7 @@ export async function getGallery(
   try {
     json = await aicGet(
       `/galleries/${id}?fields=id,title,number,floor,is_closed`,
-      {
-        ...options,
-        revalidate: REVALIDATE_REFERENCE,
-      },
+      options,
     );
   } catch (error) {
     if (isAicError(error) && error.code === "not_found")
@@ -392,7 +389,7 @@ export async function getMuseumExhibitions(
   };
   const json = await aicGet(
     `/exhibitions/search?params=${encodeURIComponent(JSON.stringify(params))}`,
-    { ...options, revalidate: REVALIDATE_REFERENCE },
+    page === 1 ? { ...options, revalidate: REVALIDATE_REFERENCE } : options,
   );
   const parsed = list(rawExhibition).safeParse(json);
   if (!parsed.success) throw invalidResponse("exhibition list");
@@ -418,10 +415,7 @@ export async function getMuseumExhibition(
 ): Promise<ExhibitionLookup> {
   let json: unknown;
   try {
-    json = await aicGet(`/exhibitions/${id}?fields=${EXHIBITION_FIELDS}`, {
-      ...options,
-      revalidate: REVALIDATE_REFERENCE,
-    });
+    json = await aicGet(`/exhibitions/${id}?fields=${EXHIBITION_FIELDS}`, options);
   } catch (error) {
     if (isAicError(error) && error.code === "not_found")
       return { status: "not_found" };

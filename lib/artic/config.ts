@@ -33,16 +33,11 @@ export const REQUEST_TIMEOUT_MS = 9000;
  * read and one more each time it is read again after going stale. So a request passes
  * `revalidate` only when its URL comes from a bounded set: the homepage's counts and
  * featured works, the first page of Explore, opening hours, events, tours, the gallery and
- * vocabulary lists, and index pages without a keyword. Single records other than artworks
- * (an artist, an exhibition, an article, a product) are kept too, for a day, which is at
- * most one write per record per day.
+ * vocabulary lists, and the first page of shared indexes.
  *
  * Requests whose URL depends on what a visitor typed or picked are sent without it and are
  * not stored: keyword searches, suggestions, filtered, scoped or paged Explore results,
- * works by arbitrary ids, and everything an artwork page reads (the record and its extras;
- * there are over a hundred thousand works, and theirs is the page visited most). The edge
- * cache in worker/ already keeps the rendered page for each URL, so the second copy bought
- * little and used most of the day's writes.
+ * and individual records selected by ID. The edge cache in worker/ keeps the rendered page.
  *
  * Nothing is refreshed more often than hourly: a ten-minute lifetime rewrote the same few
  * keys up to 144 times a day each.
@@ -127,7 +122,7 @@ export function museumArtworkUrl(id: number): string {
   return `https://www.artic.edu/artworks/${id}`;
 }
 
-/** Slow-changing data: counts, vocabularies, hours, and single records read by id. */
+/** Slow-changing data: counts, vocabularies, and hours. */
 export const REVALIDATE_REFERENCE = 24 * 60 * 60;
 
 /**

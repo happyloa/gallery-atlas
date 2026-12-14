@@ -116,21 +116,20 @@ export function toRecordPage<T extends z.ZodType>(
   };
 }
 
-/**
- * A search of one resource. Without a keyword the result is kept in the data cache for
- * `revalidate` seconds; with one it is not kept at all (see the note in config.ts).
- */
+/** Filtered lists need an explicit lifetime because filters can contain arbitrary IDs. */
 export async function searchRecords<T extends z.ZodType>(
   resource: string,
   item: T,
   search: RecordSearch,
-  revalidate: number = REVALIDATE_REFERENCE,
+  revalidate: number | false = search.filter?.length ? false : REVALIDATE_REFERENCE,
 ): Promise<RecordPage<z.infer<T>>> {
   if (search.limit > 0 && (search.page ?? 1) > maxPageFor(search.limit))
     throw pastSearchWindow();
   const json = await aicGet(
     paramsPath(`/${resource}/search`, searchParamsFor(search)),
-    search.keyword ? {} : { revalidate },
+    search.keyword || (search.page ?? 1) !== 1 || revalidate === false
+      ? {}
+      : { revalidate },
   );
   return toRecordPage(json, item, search.limit, search.page ?? 1);
 }
@@ -139,11 +138,10 @@ export async function searchRecords<T extends z.ZodType>(
 export async function readRecord<T extends z.ZodType>(
   path: string,
   item: T,
-  revalidate: number = REVALIDATE_REFERENCE,
 ): Promise<z.infer<T> | null> {
   let json: unknown;
   try {
-    json = await aicGet(path, { revalidate });
+    json = await aicGet(path);
   } catch (error) {
     if (isAicError(error) && error.code === "not_found") return null;
     throw error;

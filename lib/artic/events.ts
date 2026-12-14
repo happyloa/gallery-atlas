@@ -98,7 +98,6 @@ async function eventIdsInProgram(
       fields: "id",
       limit: 100,
     },
-    REVALIDATE_LISTING,
   );
   return result.items.map((item) => item.id);
 }
@@ -132,7 +131,7 @@ export async function getOccurrences({
       limit,
       page,
     },
-    REVALIDATE_LISTING,
+    program === null ? REVALIDATE_LISTING : false,
   );
   return {
     ...result,
@@ -248,11 +247,7 @@ export async function getEvent(
 ): Promise<MuseumEvent | null> {
   // The sessions are found by the event's id alone, so both are asked for at once.
   const [raw, occurrences] = await Promise.all([
-    readRecord(
-      `/events/${id}?fields=${EVENT_FIELDS}`,
-      rawEvent,
-      REVALIDATE_LISTING,
-    ),
+    readRecord(`/events/${id}?fields=${EVENT_FIELDS}`, rawEvent),
     searchRecords(
       "event-occurrences",
       rawOccurrence,
@@ -265,7 +260,6 @@ export async function getEvent(
         fields: OCCURRENCE_FIELDS,
         limit: 30,
       },
-      REVALIDATE_LISTING,
     ).catch(() => null),
   ]);
   const title =

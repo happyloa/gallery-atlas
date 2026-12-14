@@ -172,11 +172,16 @@ export async function getArtistTypes(): Promise<ArtistType[]> {
     aicGet("/agent-types?limit=50&fields=id,title", {
       revalidate: REVALIDATE_REFERENCE,
     }),
-    searchRecords("agents", z.unknown(), {
-      filter: [{ term: { is_artist: true } }],
-      limit: 0,
-      aggs: { types: { terms: { field: "agent_type_id", size: 40 } } },
-    }),
+    searchRecords(
+      "agents",
+      z.unknown(),
+      {
+        filter: [{ term: { is_artist: true } }],
+        limit: 0,
+        aggs: { types: { terms: { field: "agent_type_id", size: 40 } } },
+      },
+      REVALIDATE_REFERENCE,
+    ),
   ]);
   const count = new Map(
     bucketsOf(counts.aggregations, "types").map((b) => [b.key, b.doc_count]),
@@ -293,11 +298,16 @@ async function typeTerms(): Promise<FacetTerm[]> {
 
 async function themeTerms(): Promise<FacetTerm[]> {
   const [themes, aggregations] = await Promise.all([
-    searchRecords("category-terms", rawTerm, {
-      filter: [{ term: { subtype: "theme" } }],
-      fields: "id,title,subtype",
-      limit: 40,
-    }),
+    searchRecords(
+      "category-terms",
+      rawTerm,
+      {
+        filter: [{ term: { subtype: "theme" } }],
+        fields: "id,title,subtype",
+        limit: 40,
+      },
+      REVALIDATE_REFERENCE,
+    ),
     countWorks({ categories: { field: "category_ids", size: 400 } }),
   ]);
   const works = new Map(
