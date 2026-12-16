@@ -141,6 +141,7 @@ export default async function ExhibitionsPage({
                         className="mt-2 font-serif text-2xl leading-snug"
                       >
                         <Link
+                          prefetch={false}
                           href={localizePath(
                             locale,
                             `/exhibitions/${exhibition.id}`,

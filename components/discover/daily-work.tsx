@@ -29,6 +29,7 @@ export async function DailyWork({
   return (
     <Reveal className="grid items-center gap-10 border-b border-ink/15 pb-16 sm:pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
       <Link
+        prefetch={false}
         href={href}
         tabIndex={-1}
         aria-hidden="true"
@@ -61,7 +62,7 @@ export async function DailyWork({
           </p>
         ) : null}
         <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Link href={href} className={buttonStyles()}>
+          <Link prefetch={false} href={href} className={buttonStyles()}>
             {t.view}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>

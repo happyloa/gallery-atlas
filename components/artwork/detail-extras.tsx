@@ -56,6 +56,7 @@ export function OnView({
                 : [
                     galleryId ? (
                       <Link
+                        prefetch={false}
                         key="gallery"
                         href={localizePath(locale, `/galleries/${galleryId}`)}
                         className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"

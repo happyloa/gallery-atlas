@@ -3,7 +3,7 @@
  * URL, and rendering one costs far more CPU than the Workers free plan allows per request.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/lib/i18n/config";
 import { onUpstreamFailure } from "@/lib/render-health";
 
 const MINUTE = 60;
@@ -346,6 +346,26 @@ export function createEdgeHandler({
       return app.fetch(request, env, context);
 
     const url = new URL(request.url);
+
+    if (url.pathname === "/" && !request.headers.has("rsc")) {
+      const saved = request.headers
+        .get("cookie")
+        ?.split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(LOCALE_COOKIE + "="))
+        ?.slice(LOCALE_COOKIE.length + 1);
+      const locale = isLocale(saved)
+        ? saved
+        : negotiateLocale(request.headers.get("Accept-Language"));
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: "/" + locale + url.search,
+          Vary: "Accept-Language, Cookie",
+          "Cache-Control": "private, no-store",
+        },
+      });
+    }
 
     // Probes for /favicon.ico, /wp-login.php and the like must not cost a page render.
     if (version !== undefined && isStaticFilePath(url.pathname)) {

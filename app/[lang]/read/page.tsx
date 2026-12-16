@@ -51,6 +51,7 @@ export default async function ReadPage({ params }: { params: Params }) {
                 className="border-b border-line"
               >
                 <Link
+                  prefetch={false}
                   href={localizePath(locale, `/read/${kind}`)}
                   className="group flex min-h-28 items-end justify-between gap-4 py-6"
                 >

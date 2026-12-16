@@ -142,6 +142,31 @@ describe("canonicalSearch", () => {
 });
 
 describe("createEdgeHandler", () => {
+  it("redirects the root without rendering or sharing language choices", async () => {
+    const { send, app, entries } = setup();
+    const chosen = await send("/?q=monet", {
+      headers: { Cookie: "other=1; ga-locale=zh-tw", "Accept-Language": "en" },
+    });
+    expect(chosen.status).toBe(307);
+    expect(chosen.headers.get("Location")).toBe("/zh-tw?q=monet");
+    expect(chosen.headers.get("Vary")).toBe("Accept-Language, Cookie");
+    expect(chosen.headers.get("Cache-Control")).toBe("private, no-store");
+    const fallback = await send("/", {
+      method: "HEAD",
+      headers: { Cookie: "ga-locale=invalid", "Accept-Language": "zh-Hant" },
+    });
+    expect(fallback.headers.get("Location")).toBe("/zh-tw");
+    expect((await send("/")).headers.get("Location")).toBe("/en");
+    expect(entries.size).toBe(0);
+    expect(app.fetch).not.toHaveBeenCalled();
+  });
+
+  it("leaves root RSC requests to the router", async () => {
+    const { send, app } = setup();
+    await send("/", { headers: { RSC: "1" } });
+    expect(app.fetch).toHaveBeenCalledTimes(1);
+  });
+
   it("answers a repeat request without rendering again", async () => {
     const { send, app } = setup();
     const first = await send("/en/about");

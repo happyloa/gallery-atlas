@@ -58,6 +58,7 @@ export default async function BrowsePage({ params }: { params: Params }) {
                     className="border-b border-line pb-3 font-serif text-3xl"
                   >
                     <Link
+                      prefetch={false}
                       href={localizePath(locale, facetPath)}
                       className="underline-offset-4 hover:underline"
                     >
@@ -83,6 +84,7 @@ export default async function BrowsePage({ params }: { params: Params }) {
                     ))}
                   </ul>
                   <Link
+                    prefetch={false}
                     href={localizePath(locale, facetPath)}
                     aria-label={`${t.viewAll}: ${t.facets[facet]}`}
                     className="group mt-3 inline-flex min-h-10 items-center gap-2 text-sm text-accent-deep underline-offset-4 hover:underline"
@@ -102,6 +104,7 @@ export default async function BrowsePage({ params }: { params: Params }) {
         <div className="mt-20 grid gap-6 border-t border-line pt-10 sm:grid-cols-2">
           {(["places", "vocabulary"] as const).map((facet) => (
             <Link
+              prefetch={false}
               key={facet}
               href={localizePath(locale, `/browse/${facet}`)}
               className="group flex items-center justify-between gap-4 py-2"
