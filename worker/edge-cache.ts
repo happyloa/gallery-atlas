@@ -6,6 +6,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/lib/i18n/config";
 import { onUpstreamFailure } from "@/lib/render-health";
 
+const BLOCKED_CRAWLER = /\b(?:ClaudeBot|meta-externalagent)\b/i;
+
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -342,6 +344,16 @@ export function createEdgeHandler({
     env: unknown,
     context: WorkerContext,
   ): Promise<Response> {
+    if (
+      BLOCKED_CRAWLER.test(request.headers.get("user-agent") ?? "") &&
+      new URL(request.url).pathname !== "/robots.txt"
+    ) {
+      return new Response(null, {
+        status: 403,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     if (request.method !== "GET" && request.method !== "HEAD")
       return app.fetch(request, env, context);
 

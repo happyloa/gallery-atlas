@@ -142,6 +142,38 @@ describe("canonicalSearch", () => {
 });
 
 describe("createEdgeHandler", () => {
+  it.each([
+    "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "Mozilla/5.0 (compatible; meta-externalagent/1.1)",
+    "CLAUDEBOT",
+    "Meta-ExternalAgent",
+  ])("blocks %s before redirects, cache hits and rendering", async (agent) => {
+    const { send, app, entries } = setup();
+    const headers = { "User-Agent": agent };
+    const page = "/en/artworks/67376";
+    await send(page);
+    app.fetch.mockClear();
+    for (const path of ["/", page, "/en?style=byzantine", "/api/suggest"]) {
+      const response = await send(path, { headers });
+      expect(response.status).toBe(403);
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+    }
+    expect((await send(page, { headers, method: "HEAD" })).status).toBe(403);
+    expect(app.fetch).not.toHaveBeenCalled();
+    expect(entries.size).toBe(1);
+    expect((await send("/robots.txt", { headers })).status).toBe(200);
+  });
+
+  it.each(["Googlebot/2.1", "bingbot/2.0", "Mozilla/5.0", "Claude-User/1.0"])(
+    "keeps public pages accessible to %s",
+    async (agent) => {
+      const { send } = setup();
+      const headers = { "User-Agent": agent };
+      expect((await send("/", { headers })).status).toBe(307);
+      expect((await send("/en/artworks/67376", { headers })).status).toBe(200);
+    },
+  );
+
   it("redirects the root without rendering or sharing language choices", async () => {
     const { send, app, entries } = setup();
     const chosen = await send("/?q=monet", {

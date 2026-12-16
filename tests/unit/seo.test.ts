@@ -47,7 +47,13 @@ describe("robots and sitemap", () => {
   it("keeps personal pages and the API out of search engines", () => {
     vi.stubEnv("SITE_URL", "https://gallery.example.org");
     const rules = robots();
-    expect(rules.rules).toMatchObject({
+    expect(rules.rules).toContainEqual({
+      userAgent: ["ClaudeBot", "meta-externalagent"],
+      disallow: "/",
+    });
+    expect(rules.rules).toContainEqual({
+      userAgent: "*",
+      allow: "/",
       disallow: [
         "/api/",
         "/en/collection",
@@ -65,7 +71,8 @@ describe("robots and sitemap", () => {
 
   it("keeps crawlers off Explore's filters but not off plain or paged pages", () => {
     const { rules } = robots();
-    const disallow = Array.isArray(rules) ? [] : [rules.disallow ?? []].flat();
+    const general = [rules].flat().find((rule) => rule.userAgent === "*");
+    const disallow = [general?.disallow ?? []].flat();
     // Robots rules without wildcards are prefix matches on the path and query.
     const blocked = (address: string) =>
       disallow.some((rule) => address.startsWith(rule));

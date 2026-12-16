@@ -15,17 +15,20 @@ const PER_LANGUAGE = ["/collection", "/random", "/search", "?"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      // The API is for the site itself.
-      disallow: [
-        "/api/",
-        ...PER_LANGUAGE.flatMap((path) =>
-          LOCALES.map((locale) => `/${locale}${path}`),
-        ),
-      ],
-    },
+    rules: [
+      { userAgent: ["ClaudeBot", "meta-externalagent"], disallow: "/" },
+      {
+        userAgent: "*",
+        allow: "/",
+        // The API is for the site itself.
+        disallow: [
+          "/api/",
+          ...PER_LANGUAGE.flatMap((path) =>
+            LOCALES.map((locale) => `/${locale}${path}`),
+          ),
+        ],
+      },
+    ],
     ...(siteUrl()
       ? { sitemap: absoluteUrl("/sitemap.xml"), host: siteUrl()?.origin }
       : {}),
