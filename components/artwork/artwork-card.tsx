@@ -51,6 +51,7 @@ export function ArtworkCard({
         >
           <Link
             href={localizePath(locale, `/artworks/${artwork.id}`)}
+            prefetch={false}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
           >
             {artwork.title}

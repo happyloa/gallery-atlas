@@ -183,6 +183,7 @@ export function HeroGallery({ artworks, eyebrow, note }: HeroGalleryProps) {
               </p>
               <Link
                 href={localizePath(locale, `/artworks/${active.id}`)}
+                prefetch={false}
                 className="mt-3 inline-block text-sm text-accent underline underline-offset-4 hover:text-accent-deep"
               >
                 {t.viewArtwork}

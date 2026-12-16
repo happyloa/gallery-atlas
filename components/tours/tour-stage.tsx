@@ -231,6 +231,7 @@ export function TourStage({
             <span aria-hidden="true"> · </span>
             <Link
               href={localizePath(locale, `/artworks/${work.id}`)}
+              prefetch={false}
               className="pointer-events-auto underline decoration-white/40 underline-offset-4 hover:decoration-white"
             >
               {t.viewArtwork}

@@ -269,6 +269,7 @@ export async function MoreByArtist({
         {total > artworks.length ? (
           <Link
             href={localizePath(locale, `/artists/${artwork.artistId}`)}
+            prefetch={false}
             className="group inline-flex items-center gap-2 border-b border-ink/30 pb-1 text-sm transition-colors duration-300 ease-gallery hover:border-ink"
           >
             {format(t.allBy, { artist: artwork.artist })}
@@ -391,6 +392,7 @@ export async function AudioGuide({
               {index > 0 ? dict.common.listSeparator : null}
               <Link
                 href={localizePath(locale, `/tours/${tour.id}`)}
+                prefetch={false}
                 lang={zh && tour.zhTitle ? undefined : "en"}
                 className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
               >

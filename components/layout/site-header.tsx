@@ -172,6 +172,7 @@ export function SiteHeader() {
       >
         <Link
           href={localizePath(locale, "/")}
+          prefetch={false}
           className="group flex items-baseline gap-2 font-serif text-xl tracking-tight sm:text-2xl"
         >
           <span>Gallery Atlas</span>
@@ -194,6 +195,7 @@ export function SiteHeader() {
                   <li key={item.section}>
                     <Link
                       href={item.href}
+                      prefetch={false}
                       aria-current={active ? "page" : undefined}
                       className={desktopLink(active)}
                     >
@@ -214,6 +216,7 @@ export function SiteHeader() {
           </nav>
           <Link
             href={searchPath}
+            prefetch={false}
             aria-current={pathname === searchPath ? "page" : undefined}
             className="inline-flex size-11 items-center justify-center rounded-full opacity-80 transition-opacity duration-200 ease-gallery hover:opacity-100"
           >
@@ -255,6 +258,7 @@ export function SiteHeader() {
             <li key={item.section}>
               <Link
                 href={item.href}
+                prefetch={false}
                 aria-current={
                   isActive(pathname, locale, item.section) ? "page" : undefined
                 }
@@ -270,6 +274,7 @@ export function SiteHeader() {
             <li key={item.section}>
               <Link
                 href={item.href}
+                prefetch={false}
                 aria-current={
                   isActive(pathname, locale, item.section) ? "page" : undefined
                 }
@@ -353,6 +358,7 @@ function MoreMenu({
           <li key={item.section}>
             <Link
               href={item.href}
+              prefetch={false}
               aria-current={isCurrent(item.section) ? "page" : undefined}
               className={cn(
                 "block px-4 py-2 text-sm hover:bg-ink/5",

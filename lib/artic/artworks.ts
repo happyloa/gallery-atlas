@@ -19,7 +19,6 @@ import {
   maxPageFor,
   PAGE_SIZE,
   REVALIDATE_LISTING,
-  REVALIDATE_REFERENCE,
 } from "./config";
 import { resolveIiifBase } from "./images";
 import { toArtist, toArtwork, toArtworkDetail, toArtworks } from "./mapper";
@@ -208,17 +207,14 @@ export async function getArtworkDetail(
 export type ArtistLookup =
   { status: "ok"; artist: Artist } | { status: "not_found" };
 
-/** An artist (AIC agent) record, kept for a day like other single records. */
+/** An artist (AIC agent) record. */
 export async function getArtist(
   id: number,
   options: RequestOptions = {},
 ): Promise<ArtistLookup> {
   let json: unknown;
   try {
-    json = await aicGet(artistPath(id), {
-      ...options,
-      revalidate: REVALIDATE_REFERENCE,
-    });
+    json = await aicGet(artistPath(id), options);
   } catch (error) {
     if (isAicError(error) && error.code === "not_found")
       return { status: "not_found" };

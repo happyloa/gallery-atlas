@@ -23,6 +23,7 @@ function SwitchLink({ query, overHero }: { query: string; overHero: boolean }) {
   return (
     <Link
       href={href}
+      prefetch={false}
       onClick={() => {
         // Remember the choice for URLs without a language prefix (see proxy.ts).
         document.cookie = `${LOCALE_COOKIE}=${otherLocale}; path=/; max-age=${ONE_YEAR}; samesite=lax`;

@@ -97,6 +97,7 @@ export default async function LibraryEntryPage({ params }: { params: Params }) {
           {entry.artworkId ? (
             <Link
               href={localizePath(locale, `/artworks/${entry.artworkId}`)}
+              prefetch={false}
               className="group mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline-offset-4 hover:underline"
             >
               {t.viewArtwork}

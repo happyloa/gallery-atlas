@@ -1,6 +1,7 @@
 import { EMPTY_QUERY } from "@/lib/artic/search-url";
 import { describe, expect, it, vi } from "vitest";
 import {
+  getArtist,
   getArtwork,
   getArtworksByIds,
   searchArtworks,
@@ -207,6 +208,15 @@ describe("what is kept in the data cache", () => {
       undefined,
       undefined,
     ]);
+  });
+
+  it("does not create a data cache entry per artist", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(detailResponse({ id: 40810, title: "Georges Seurat" })),
+    );
+    const result = await getArtist(40810, { fetchImpl, ...fastRetry });
+    expect(result.status).toBe("ok");
+    expect(revalidates(fetchImpl)).toEqual([undefined]);
   });
 
   it("keeps works read by id only for a list the caller says is fixed", async () => {

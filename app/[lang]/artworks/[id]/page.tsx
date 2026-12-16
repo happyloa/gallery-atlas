@@ -250,6 +250,7 @@ export default async function ArtworkPage({ params }: { params: Params }) {
             {artwork.artistId !== null ? (
               <Link
                 href={localizePath(locale, `/artists/${artwork.artistId}`)}
+                prefetch={false}
                 className="underline decoration-ink/25 underline-offset-[6px] transition-colors duration-200 ease-gallery hover:decoration-ink"
               >
                 {artwork.artistDisplay ?? artwork.artist}

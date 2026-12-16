@@ -145,7 +145,7 @@ async function readLocations(ids: readonly number[]) {
   try {
     const json = await aicGet(
       `/artworks?ids=${ids.join(",")}&limit=100&fields=id,is_on_view,gallery_id,gallery_title`,
-      { revalidate: REVALIDATE_LISTING, timeoutMs: 5000, retries: 1 },
+      { revalidate: 3 * REVALIDATE_LISTING, timeoutMs: 5000, retries: 1 },
     );
     for (const work of records(json, rawLocation)) {
       const name = plainTitle(work.gallery_title, 120);

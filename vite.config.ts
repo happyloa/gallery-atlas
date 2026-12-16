@@ -26,7 +26,7 @@ export default defineConfig(({ command }) => {
     },
     plugins: [
       vinext({
-        cache: { data: kvDataAdapter() },
+        cache: { data: kvDataAdapter({ tagCacheTtlMs: 60_000 }) },
       }),
       cloudflare({
         viteEnvironment: {

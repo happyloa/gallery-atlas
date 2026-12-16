@@ -239,6 +239,7 @@ const StopRow = memo(function StopRow({
                 {item.gallery.id ? (
                   <Link
                     href={localizePath(locale, `/galleries/${item.gallery.id}`)}
+                    prefetch={false}
                     className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
                   >
                     {item.gallery.name}
@@ -277,6 +278,7 @@ const StopRow = memo(function StopRow({
           {artwork ? (
             <Link
               href={localizePath(locale, `/artworks/${artwork.id}`)}
+              prefetch={false}
               className="text-sm underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
             >
               {t.viewArtwork}
