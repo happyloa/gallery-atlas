@@ -16,6 +16,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
     exclude: ["tests/smoke/**", "node_modules/**"],
+    setupFiles: ["./tests/reset-cache.ts"],
     restoreMocks: true,
     unstubGlobals: true,
   },

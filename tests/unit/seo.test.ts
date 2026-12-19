@@ -48,7 +48,7 @@ describe("robots and sitemap", () => {
     vi.stubEnv("SITE_URL", "https://gallery.example.org");
     const rules = robots();
     expect(rules.rules).toContainEqual({
-      userAgent: ["ClaudeBot", "meta-externalagent"],
+      userAgent: ["ClaudeBot", "meta-externalagent", "meta-webindexer"],
       disallow: "/",
     });
     expect(rules.rules).toContainEqual({

@@ -145,6 +145,8 @@ describe("createEdgeHandler", () => {
   it.each([
     "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
     "Mozilla/5.0 (compatible; meta-externalagent/1.1)",
+    "Mozilla/5.0 (compatible; meta-webindexer/1.1)",
+    "META-WEBINDEXER",
     "CLAUDEBOT",
     "Meta-ExternalAgent",
   ])("blocks %s before redirects, cache hits and rendering", async (agent) => {
@@ -163,6 +165,24 @@ describe("createEdgeHandler", () => {
     expect(entries.size).toBe(1);
     expect((await send("/robots.txt", { headers })).status).toBe(200);
   });
+
+  it.each(["Claude-SearchBot/1.0", "ReflectionBot/1.0"])(
+    "serves warm pages to %s without rendering cold pages",
+    async (agent) => {
+      const { send, app } = setup();
+      const headers = { "User-Agent": agent };
+      await send("/en/about");
+      app.fetch.mockClear();
+      expect((await send("/en/about", { headers })).status).toBe(200);
+      for (const path of ["/en/random", "/en/artworks/42", "/api/suggest"]) {
+        const response = await send(path, { headers });
+        expect(response.status).toBe(429);
+        expect(response.headers.get("Cache-Control")).toBe("no-store");
+      }
+      expect(app.fetch).not.toHaveBeenCalled();
+      expect((await send("/robots.txt", { headers })).status).toBe(200);
+    },
+  );
 
   it.each(["Googlebot/2.1", "bingbot/2.0", "Mozilla/5.0", "Claude-User/1.0"])(
     "keeps public pages accessible to %s",

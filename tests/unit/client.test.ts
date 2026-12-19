@@ -281,3 +281,26 @@ describe("helpers", () => {
     expect(isAicError(new Error("x"))).toBe(false);
   });
 });
+
+it("reuses only opted-in public data for at most five minutes", async () => {
+  vi.useFakeTimers();
+  const fetcher = vi.fn(async () => Response.json({ id: 1 }));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const path = "/test-public-cache";
+    const options = { revalidate: 3600 };
+    const first = await aicGet(path, options) as { id: number };
+    first.id = 2;
+    expect(await aicGet(path, options)).toEqual({ id: 1 });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await aicGet(path);
+    await aicGet(path);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(300_001);
+    await aicGet(path, options);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  }
+});

@@ -16,7 +16,7 @@ const PER_LANGUAGE = ["/collection", "/random", "/search", "?"];
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: ["ClaudeBot", "meta-externalagent"], disallow: "/" },
+      { userAgent: ["ClaudeBot", "meta-externalagent", "meta-webindexer"], disallow: "/" },
       {
         userAgent: "*",
         allow: "/",

@@ -6,7 +6,17 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { isLocale, LOCALE_COOKIE, negotiateLocale } from "@/lib/i18n/config";
 import { onUpstreamFailure } from "@/lib/render-health";
 
-const BLOCKED_CRAWLER = /\b(?:ClaudeBot|meta-externalagent)\b/i;
+const BLOCKED_CRAWLER = /\b(?:ClaudeBot|meta-externalagent|meta-webindexer)\b/i;
+
+// These indexers may reuse public pages but must not trigger a cold render.
+const CACHE_ONLY = /\b(?:Claude-SearchBot|Reflectionbot)\b/i;
+
+function retryLater() {
+  return new Response(null, {
+    status: 429,
+    headers: { "Cache-Control": "no-store", "Retry-After": "3600" },
+  });
+}
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -397,7 +407,11 @@ export function createEdgeHandler({
     }
 
     const ttl = edgeTtl(url.pathname);
-    if (ttl === null) return app.fetch(request, env, context);
+    const cacheOnly =
+      url.pathname !== "/robots.txt" &&
+      CACHE_ONLY.test(request.headers.get("user-agent") ?? "");
+    if (ttl === null)
+      return cacheOnly ? retryLater() : app.fetch(request, env, context);
 
     const { search, dropped } = canonicalSearch(url);
     if (dropped && request.headers.get("rsc") !== "1") {
@@ -416,6 +430,7 @@ export function createEdgeHandler({
     const key = `${url.origin}/__edge/${version}/${slot}${url.pathname}${query}`;
     const hit = await cache.match(key);
     if (hit) return fromStored(hit, request.method === "GET");
+    if (cacheOnly) return retryLater();
     if (request.method === "HEAD") return app.fetch(forward, env, context);
 
     const render: Render = { failed: false };

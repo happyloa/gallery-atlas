@@ -198,6 +198,14 @@ export async function aicGet(
   }
 }
 
+// Keep only small, public museum responses that already opt into shared caching.
+// Store text so callers never share mutable records or request-bound streams.
+const recent = new Map<string, { body: string; expires: number }>();
+
+export function clearMuseumCache() {
+  recent.clear();
+}
+
 async function requestJson(
   path: string,
   options: AicRequestOptions,
@@ -220,6 +228,16 @@ async function requestJson(
         throw new AicError("not_found", "No such fixture record.", 404);
       throw error;
     }
+  }
+  const lifetime = options.revalidate ?? 0;
+  const localKey =
+    lifetime > 0 && !options.fetchImpl && !options.signal && path.length <= 4096
+      ? lifetime + ":" + path
+      : undefined;
+  if (localKey) {
+    const hit = recent.get(localKey);
+    if (hit && hit.expires > Date.now()) return JSON.parse(hit.body);
+    recent.delete(localKey);
   }
   const url = `${AIC_API_BASE}${path}`;
   const {
@@ -288,7 +306,18 @@ async function requestJson(
               );
         }
         try {
-          return JSON.parse(body) as unknown;
+          const parsed: unknown = JSON.parse(body);
+          if (localKey && body.length <= 65536) {
+            if (recent.size >= 32) {
+              const oldest = recent.keys().next().value;
+              if (oldest !== undefined) recent.delete(oldest);
+            }
+            recent.set(localKey, {
+              body,
+              expires: Date.now() + Math.min(lifetime, 300) * 1000,
+            });
+          }
+          return parsed;
         } catch {
           throw new AicError(
             "invalid_response",
